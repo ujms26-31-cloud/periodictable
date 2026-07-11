@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>주기별 원소 카드 모으기</title>
+  <style>
+    :root { --ink:#18344b; --muted:#567084; --sky:#eaf7ff; --line:#c7e1ee; --blue:#167bb8; --navy:#075484; --mint:#dff6e9; --green:#147448; --coral:#fff0e8; --orange:#a64b10; --card:#fffdf9; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif; background:linear-gradient(160deg,#dff4ff 0%,#f8fcff 44%,#fff8e9 100%); }
+    button { font:inherit; }
+    .shell { width:min(960px,calc(100% - 32px)); margin:0 auto; padding:32px 0 44px; }
+    .brand { display:flex; align-items:center; gap:12px; margin-bottom:24px; font-weight:800; letter-spacing:-.03em; color:var(--navy); }
+    .brand-mark { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:#167bb8; color:white; box-shadow:0 7px 0 #0d5b91; font-size:22px; }
+    main { background:rgba(255,255,255,.84); border:1px solid rgba(255,255,255,.9); border-radius:28px; box-shadow:0 18px 46px rgba(31,92,122,.15); overflow:hidden; }
+    .screen { padding:clamp(26px,5vw,52px); }
+    .hidden { display:none !important; }
+    .start { text-align:center; padding-block:clamp(38px,8vw,80px); }
+    .eyebrow { display:inline-block; padding:7px 12px; border-radius:999px; background:#d9f1ff; color:#075484; font-weight:800; font-size:.9rem; }
+    h1 { margin:16px 0 12px; color:#123b59; font-size:clamp(2rem,6vw,3.8rem); line-height:1.08; letter-spacing:-.07em; }
+    .lead { max-width:560px; margin:0 auto; font-size:clamp(1rem,2.5vw,1.18rem); line-height:1.75; color:var(--muted); }
+    .concept { display:flex; align-items:flex-start; gap:12px; max-width:590px; margin:28px auto; padding:18px; border:1px solid #bfe1f1; background:#f2fbff; border-radius:17px; text-align:left; line-height:1.6; }
+    .concept span { font-size:1.35rem; }
+    .main-button { min-height:54px; padding:13px 26px; border:0; border-radius:15px; background:var(--blue); color:white; font-weight:800; cursor:pointer; box-shadow:0 5px 0 #0c5e93; transition:transform .15s,box-shadow .15s; }
+    .main-button:hover { background:#096da9; transform:translateY(-2px); box-shadow:0 7px 0 #0c5e93; }
+    .main-button:active { transform:translateY(3px); box-shadow:0 2px 0 #0c5e93; }
+    button:focus-visible { outline:4px solid #f1ad26; outline-offset:3px; }
+    .status { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:28px; }
+    .stat { padding:15px; border:1px solid var(--line); border-radius:15px; background:#f8fdff; text-align:center; }
+    .stat small { display:block; margin-bottom:3px; color:var(--muted); font-weight:700; }
+    .stat strong { font-size:1.3rem; color:var(--navy); }
+    .prompt { text-align:center; color:var(--muted); font-weight:700; }
+    .element-card { width:min(360px,100%); min-height:245px; margin:14px auto 28px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:2px solid #b6ddeb; border-radius:25px; background:var(--card); box-shadow:0 10px 0 #d6edf5,0 16px 25px rgba(20,81,108,.13); }
+    .symbol { font-size:clamp(4.6rem,16vw,7.6rem); font-weight:900; line-height:1; letter-spacing:-.1em; color:#136eaa; }
+    .element-name { margin-top:17px; font-size:1.35rem; font-weight:800; }
+    .choices { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+    .choice { min-height:100px; border:2px solid #aad4e5; border-radius:18px; background:#fff; color:#16455f; font-weight:900; font-size:1.1rem; cursor:pointer; transition:transform .15s,background .15s,border-color .15s; }
+    .choice:hover:not(:disabled) { transform:translateY(-4px); background:#effaff; border-color:#197db7; }
+    .choice span { display:block; margin-top:6px; color:#5b8094; font-size:.82rem; font-weight:700; }
+    .choice.correct { background:var(--mint); border-color:#2a9b67; color:#075d38; }
+    .choice.wrong { background:var(--coral); border-color:#e58b55; color:#98420e; }
+    .choice:disabled { cursor:default; }
+    .feedback { min-height:72px; margin-top:22px; padding:16px 18px; border-radius:15px; text-align:center; font-weight:800; line-height:1.5; }
+    .feedback:empty { padding:0; }
+    .feedback.good { background:var(--mint); color:#075d38; }
+    .feedback.bad { background:var(--coral); color:#8a3c0d; }
+    .results { text-align:center; }
+    .results h2 { margin:0; font-size:clamp(1.8rem,5vw,2.7rem); letter-spacing:-.05em; }
+    .result-message { max-width:570px; margin:12px auto 28px; color:var(--muted); line-height:1.65; font-weight:700; }
+    .result-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:28px; }
+    .result-stat { padding:17px 10px; border-radius:15px; background:#f2fbff; border:1px solid var(--line); }
+    .result-stat b { display:block; color:var(--navy); font-size:1.45rem; }
+    .result-stat small { color:var(--muted); font-weight:700; }
+    .review { text-align:left; padding:22px; border-radius:19px; background:#fffaf0; border:1px solid #f0dcae; }
+    .review h3 { margin:0 0 13px; color:#704c10; }
+    .review ul { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2,1fr); gap:9px; }
+    .review li { padding:10px 12px; border-radius:10px; background:white; border:1px solid #f1dfb6; line-height:1.4; }
+    .review strong { color:#075484; }
+    .restart { margin-top:26px; }
+    @media (max-width:600px) { .shell { width:min(100% - 20px,960px); padding-top:14px; } main { border-radius:21px; } .screen { padding:25px 18px; } .status { gap:7px; } .stat { padding:10px 4px; } .stat small { font-size:.73rem; } .choices { grid-template-columns:1fr; } .choice { min-height:69px; } .choice span { display:inline; margin-left:7px; } .element-card { min-height:215px; margin-bottom:22px; } .result-grid { grid-template-columns:repeat(2,1fr); } .review ul { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="brand"><div class="brand-mark">⚛</div> 과학 카드 교실</div>
+    <main>
+      <section id="startScreen" class="screen start">
+        <div class="eyebrow">중학교 과학 · 원소와 주기율표</div>
+        <h1>주기별 원소<br>카드 모으기</h1>
+        <p class="lead">원소 카드를 보고 알맞은 주기를 선택해 보세요.<br>12장의 카드를 모두 분류하면 게임이 끝납니다.</p>
+        <div class="concept"><span>💡</span><div><strong>주기는 무엇일까요?</strong><br>주기는 주기율표의 <b>가로줄</b>을 뜻합니다. 이 게임에서는 1~3주기만 살펴봐요.</div></div>
+        <button id="startButton" class="main-button" type="button">게임 시작하기</button>
+      </section>
+
+      <section id="gameScreen" class="screen hidden" aria-label="원소 카드 분류 게임">
+        <div class="status">
+          <div class="stat"><small>현재 점수</small><strong id="score">0점</strong></div>
+          <div class="stat"><small>진행 상황</small><strong id="progress">0 / 12</strong></div>
+          <div class="stat"><small>연속 정답</small><strong id="streak">0회</strong></div>
+        </div>
+        <p class="prompt">이 원소는 몇 주기일까요?</p>
+        <div class="element-card" aria-label="현재 원소 카드"><div id="symbol" class="symbol">H</div><div id="elementName" class="element-name">수소</div></div>
+        <div class="choices" aria-label="주기 선택 영역">
+          <button class="choice" type="button" data-period="1" aria-label="1주기 선택">1주기<span>키보드 1</span></button>
+          <button class="choice" type="button" data-period="2" aria-label="2주기 선택">2주기<span>키보드 2</span></button>
+          <button class="choice" type="button" data-period="3" aria-label="3주기 선택">3주기<span>키보드 3</span></button>
+        </div>
+        <div id="feedback" class="feedback" aria-live="polite"></div>
+      </section>
+
+      <section id="resultScreen" class="screen results hidden">
+        <div class="eyebrow">게임 완료</div>
+        <h2>카드 분류를 마쳤어요!</h2>
+        <p id="resultMessage" class="result-message"></p>
+        <div class="result-grid">
+          <div class="result-stat"><b id="finalScore">0점</b><small>최종 점수</small></div>
+          <div class="result-stat"><b id="correctCount">0개</b><small>정답</small></div>
+          <div class="result-stat"><b id="wrongCount">0개</b><small>오답</small></div>
+          <div class="result-stat"><b id="bestStreak">0회</b><small>최고 연속 정답</small></div>
+        </div>
+        <div class="review"><h3>📚 틀린 원소 복습</h3><ul id="reviewList"></ul></div>
+        <button id="restartButton" class="main-button restart" type="button">다시 시작하기</button>
+      </section>
+    </main>
+  </div>
+  <script>
+    const elements = [
+      { symbol:'H', name:'수소', group:1, period:1 }, { symbol:'He', name:'헬륨', group:18, period:1 },
+      { symbol:'Li', name:'리튬', group:1, period:2 }, { symbol:'C', name:'탄소', group:14, period:2 },
+      { symbol:'N', name:'질소', group:15, period:2 }, { symbol:'O', name:'산소', group:16, period:2 }, { symbol:'Ne', name:'네온', group:18, period:2 },
+      { symbol:'Na', name:'나트륨', group:1, period:3 }, { symbol:'Mg', name:'마그네슘', group:2, period:3 }, { symbol:'Al', name:'알루미늄', group:13, period:3 }, { symbol:'Si', name:'규소', group:14, period:3 }, { symbol:'Cl', name:'염소', group:17, period:3 }
+    ];
+    let shuffledElements = [], currentIndex = 0, score = 0, correctCount = 0, wrongCount = 0, streak = 0, bestStreak = 0, wrongAnswers = [], isLocked = false;
+    const $ = id => document.getElementById(id);
+    const choices = [...document.querySelectorAll('.choice')];
+    function shuffle(items) { const copy = [...items]; for (let i=copy.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]]; } return copy; }
+    function startGame() { shuffledElements=shuffle(elements); currentIndex=score=correctCount=wrongCount=streak=bestStreak=0; wrongAnswers=[]; isLocked=false; $('startScreen').classList.add('hidden'); $('resultScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden'); showCard(); }
+    function showCard() { if (currentIndex >= shuffledElements.length) return showResults(); const el=shuffledElements[currentIndex]; $('symbol').textContent=el.symbol; $('elementName').textContent=el.name; $('progress').textContent=`${currentIndex} / ${elements.length}`; $('feedback').textContent=''; $('feedback').className='feedback'; choices.forEach(b=>{ b.disabled=false; b.classList.remove('correct','wrong'); }); isLocked=false; }
+    function updateStatus() { $('score').textContent=`${score}점`; $('streak').textContent=`${streak}회`; }
+    function choosePeriod(period) { if (isLocked) return; isLocked=true; const el=shuffledElements[currentIndex]; const button=choices.find(b=>Number(b.dataset.period)===period); const correctButton=choices.find(b=>Number(b.dataset.period)===el.period); choices.forEach(b=>b.disabled=true); const feedback=$('feedback'); if (period===el.period) { streak++; bestStreak=Math.max(bestStreak,streak); correctCount++; score += streak>=3 ? 12 : 10; button.classList.add('correct'); feedback.className='feedback good'; feedback.textContent=`✓ 정답입니다! ${el.symbol}은(는) ${el.period}주기 원소입니다.`; updateStatus(); setTimeout(()=>{ currentIndex++; showCard(); },800); } else { wrongCount++; streak=0; button.classList.add('wrong'); correctButton.classList.add('correct'); wrongAnswers.push(el); feedback.className='feedback bad'; feedback.textContent=`↻ 다시 확인해 보세요. ${el.symbol}은(는) ${el.period}주기 원소입니다.`; updateStatus(); setTimeout(()=>{ currentIndex++; showCard(); },1500); } }
+    function showResults() { $('gameScreen').classList.add('hidden'); $('resultScreen').classList.remove('hidden'); $('finalScore').textContent=`${score}점`; $('correctCount').textContent=`${correctCount}개`; $('wrongCount').textContent=`${wrongCount}개`; $('bestStreak').textContent=`${bestStreak}회`; $('resultMessage').textContent=correctCount===12?'완벽합니다! 1~3주기 원소를 정확히 구분하였습니다.':correctCount>=9?'훌륭합니다! 틀린 원소만 다시 확인해 보세요.':correctCount>=6?'좋습니다. 주기별 원소를 한 번 더 복습해 보세요.':'괜찮습니다. 원소 카드를 다시 분류하며 천천히 복습해 보세요.'; const list=$('reviewList'); list.innerHTML=''; if (!wrongAnswers.length) list.innerHTML='<li>틀린 원소가 없습니다.</li>'; else wrongAnswers.forEach(el=>{ const li=document.createElement('li'); li.innerHTML=`<strong>${el.symbol}</strong> · ${el.name}<br><span>정답: ${el.period}주기</span>`; list.appendChild(li); }); }
+    choices.forEach(button=>button.addEventListener('click',()=>choosePeriod(Number(button.dataset.period))));
+    document.addEventListener('keydown',event=>{ if (!$('gameScreen').classList.contains('hidden') && ['1','2','3'].includes(event.key)) choosePeriod(Number(event.key)); });
+    $('startButton').addEventListener('click',startGame); $('restartButton').addEventListener('click',startGame);
+  </script>
+</body>
+</html>
